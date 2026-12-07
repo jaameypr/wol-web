@@ -23,4 +23,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 
 # 1 Worker, 4 Threads: Rate-Limits liegen im Arbeitsspeicher eines Prozesses.
 # Bind nur auf 127.0.0.1 – von außen erreichbar ausschließlich über cloudflared.
-CMD ["sh", "-c", "exec gunicorn --workers 1 --threads 4 --bind 127.0.0.1:${APP_PORT:-8090} --error-logfile - 'app:create_app()'"]
+# Den Control-Socket von gunicorn (ab Version 27) braucht die App nicht.
+CMD ["sh", "-c", "exec gunicorn --workers 1 --threads 4 --bind 127.0.0.1:${APP_PORT:-8090} --no-control-socket --error-logfile - 'app:create_app()'"]
