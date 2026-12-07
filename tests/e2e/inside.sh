@@ -16,6 +16,8 @@ LOG_INSTALL=/tmp/install.log
 LOG_SETPW=/tmp/set-password.log
 LOG_KEEP=/tmp/keep.log
 TMP=$(mktemp -d)
+# Dummy-Token: cloudflared verbindet sich nie, also nicht lange darauf warten.
+export TUNNEL_WAIT_SECONDS=5
 # shellcheck disable=SC2016  # wörtliches "$argon2id$", keine Expansion gewollt
 ARGON='$argon2id$'
 
@@ -180,11 +182,11 @@ app_logs=$(docker compose logs --no-color </dev/null 2>&1)
 if grep -qF -e "$PW1" -e "$PW2" -e "$ARGON" <<<"$app_logs"; then fail "Geheimnis in den Container-Logs"; fi
 app_env=$(docker compose exec -T app env </dev/null)
 if grep -q '^TUNNEL_TOKEN=' <<<"$app_env"; then fail "Tunnel-Token steht in der Umgebung des App-Containers"; fi
-if docker run --rm --pull never --entrypoint sh wol-web-app -c 'test -e /srv/.env' </dev/null; then
-  fail ".env ist im Image enthalten"
-fi
+envfiles=$(docker run --rm --pull never --entrypoint sh wol-web-app -c 'find / -xdev -type f -name .env 2>/dev/null' </dev/null || true)
+[[ -z $envfiles ]] || fail ".env-Datei im Image: $envfiles"
+# Nur nach Geheimnissen suchen: ".env" träfe auch "os.environ" im HEALTHCHECK.
 history=$(docker history --no-trunc wol-web-app)
-if grep -qF -e "$TOKEN" -e "$ARGON" -e '.env' <<<"$history"; then
+if grep -qF -e "$TOKEN" -e "$ARGON" -e "$PW1" -e "$PW2" <<<"$history"; then
   fail "Geheimnis in der Image-History"
 fi
 inspect=$(docker inspect --format '{{json .Config.Env}}' "$(docker compose ps -q app)" "$(docker compose ps -q cloudflared)")
