@@ -1,0 +1,40 @@
+#!/usr/bin/expect -f
+#
+# Beantwortet die Fragen von install.sh über ein Pseudo-Terminal (/dev/tty).
+# Umgebung: E2E_LOG, E2E_TOKEN, E2E_PASSWORD, E2E_PORT.
+# Muster sind bewusst reines ASCII (Tcl läuft im Container ohne UTF-8-Locale).
+
+set timeout 900
+log_user 1
+log_file -noappend $env(E2E_LOG)
+
+proc answer {pattern value} {
+    expect {
+        -exact $pattern {}
+        timeout { send_user "\nE2E: Zeitüberschreitung beim Warten auf: $pattern\n"; exit 2 }
+        eof     { send_user "\nE2E: install.sh endete vor der Frage: $pattern\n"; exit 3 }
+    }
+    # Frage vollständig abwarten, bevor die Antwort kommt (verdeckte Eingabe).
+    expect -re {: $}
+    sleep 0.3
+    send -- "$value\r"
+}
+
+spawn env TUNNEL_WAIT_SECONDS=5 bash ./install.sh
+
+answer "Tunnel-Token eingeben"                   $env(E2E_TOKEN)
+answer "tename"                                  "E2E-PC"
+answer "MAC-Adresse des PCs"                     "AA-BB-CC-DD-EE-FF"
+answer "IP-Adresse des PCs"                      ""
+answer "Broadcast-Adresse des Heimnetzes"        ""
+answer "Lokaler Port der App"                    $env(E2E_PORT)
+answer "Passwort f"                              $env(E2E_PASSWORD)
+answer "Wie viele Tage bleibt man angemeldet"    ""
+answer "Cloudflare-Access-Login einrichten"      ""
+
+expect {
+    eof {}
+    timeout { send_user "\nE2E: install.sh wurde nicht fertig\n"; exit 4 }
+}
+lassign [wait] pid spawn_id os_error status
+exit $status

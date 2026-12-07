@@ -1,0 +1,35 @@
+# Wake-on-LAN-Web-App + Cloudflare Tunnel
+#
+# Die Werte kommen aus .env (von install.sh erzeugt, Werte in einfachen
+# Anführungszeichen, damit Compose das "$" im Passwort-Hash nicht interpoliert).
+# Die App erhält eine explizite Variablenliste statt env_file: So landet der
+# Tunnel-Token nicht im App-Container, und "docker compose build" läuft auch
+# ohne .env.
+
+services:
+  app:
+    build: .
+    image: wol-web-app
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-}
+      - PASSWORD_HASH=${PASSWORD_HASH:-}
+      - TARGET_MAC=${TARGET_MAC:-}
+      - DEVICE_NAME=${DEVICE_NAME:-Haupt-PC}
+      - TARGET_IP=${TARGET_IP:-}
+      - STATUS_PORT=${STATUS_PORT:-3389}
+      - BROADCAST_ADDR=${BROADCAST_ADDR:-255.255.255.255}
+      - APP_PORT=${APP_PORT:-8090}
+      - SESSION_DAYS=${SESSION_DAYS:-30}
+      - ACCESS_TEAM_DOMAIN=${ACCESS_TEAM_DOMAIN:-}
+      - ACCESS_AUD=${ACCESS_AUD:-}
+      - ALLOWED_EMAIL=${ALLOWED_EMAIL:-}
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:-}
