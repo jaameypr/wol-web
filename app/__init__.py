@@ -142,6 +142,10 @@ def create_app(config: Config | None = None, *, testing: bool = False) -> Flask:
     )
     app.after_request(apply_security_headers)
 
+    from .views import bp  # spät importiert: ``python -m app.hashpw`` braucht die Routen nicht
+
+    app.register_blueprint(bp)
+
     if len(config.secret_key) < 32:
         log.warning("SECRET_KEY ist kürzer als 32 Zeichen – bitte mit 'openssl rand -hex 32' erzeugen.")
     return app

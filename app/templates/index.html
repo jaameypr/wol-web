@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ device_name }} wecken</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body data-status-enabled="{{ 'true' if status_enabled else 'false' }}" data-state="unknown">
+  <main class="card">
+    <h1>{{ device_name }}</h1>
+    <div id="status" class="status" role="status" aria-live="polite"{% if not status_enabled %} hidden{% endif %}>
+      <span id="status-icon" aria-hidden="true">⚪</span>
+      <span id="status-text">Status wird geprüft …</span>
+    </div>
+    <button id="wake" type="button" class="wake" aria-describedby="message">
+      <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M12 3v8"/>
+        <path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>
+      </svg>
+      <span>Aufwecken</span>
+    </button>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <noscript><p class="error">Für das Aufwecken wird JavaScript benötigt.</p></noscript>
+    <form class="logout" method="post" action="{{ url_for('views.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="link">Abmelden</button>
+    </form>
+  </main>
+</body>
+</html>

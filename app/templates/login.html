@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ device_name }} wecken</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="page-login">
+  <main class="card">
+    <h1>{{ device_name }} wecken</h1>
+    <p class="subtitle">Bitte mit dem Passwort anmelden.</p>
+    <form class="login-form" method="post" action="{{ url_for('views.login_post') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="password">Passwort</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus
+             {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+      {% if error %}<p id="login-error" class="error" role="alert">{{ error }}</p>{% endif %}
+      <button class="primary" type="submit">Anmelden</button>
+    </form>
+  </main>
+</body>
+</html>
